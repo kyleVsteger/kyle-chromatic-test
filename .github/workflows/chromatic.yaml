@@ -8,8 +8,6 @@ jobs:
   chromatic:
     name: Run Chromatic
     runs-on: ubuntu-latest
-    # QA for chromaui/chromatic-plugins#34: `skip-chromatic` skips the job (the team's usual label);
-    # `no-visual-tests` skips it without that label, so only the skipped check says no build is coming.
     if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-chromatic') && !contains(github.event.pull_request.labels.*.name, 'no-visual-tests') }}
     steps:
       - name: Hold the check pending (slow-chromatic label)
