@@ -1,12 +1,20 @@
 name: "Chromatic"
 
-on: push
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
 
 jobs:
   chromatic:
     name: Run Chromatic
     runs-on: ubuntu-latest
+    # QA for chromaui/chromatic-plugins#34: `skip-chromatic` skips the job (the team's usual label);
+    # `no-visual-tests` skips it without that label, so only the skipped check says no build is coming.
+    if: ${{ !contains(github.event.pull_request.labels.*.name, 'skip-chromatic') && !contains(github.event.pull_request.labels.*.name, 'no-visual-tests') }}
     steps:
+      - name: Hold the check pending (slow-chromatic label)
+        if: ${{ contains(github.event.pull_request.labels.*.name, 'slow-chromatic') }}
+        run: sleep 420
       - name: Checkout code
         uses: actions/checkout@v5
         with:
@@ -15,12 +23,10 @@ jobs:
         with:
           node-version: 24.14.0
       - name: Install dependencies
-        # ⚠️ See your package manager's documentation for the correct command to install dependencies in a CI environment.
         run: npm ci
       - name: Run Chromatic
         uses: chromaui/action@latest
         env:
           CHROMATIC_INDEX_URL: https://index.staging-chromatic.com
         with:
-          # ⚠️ Make sure to configure a `CHROMATIC_PROJECT_TOKEN` repository secret
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
